@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার Gemini চ্যাটবট</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; background-color: #f0f2f5; }
+        .chat-container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        #userInput { width: 70%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #responseArea { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; min-height: 50px; white-space: pre-wrap; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+</head>
+<body>
+
+<div class="chat-container">
+    <h2>Gemini চ্যাটবট</h2>
+    <div style="display: flex;">
+        <input type="text" id="userInput" placeholder="এখানে আপনার প্রশ্ন লিখুন...">
+        <button onclick="askGemini()">জিজ্ঞাসা করুন</button>
+    </div>
+    <div id="responseArea">উত্তর এখানে আসবে...</div>
+</div>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "@google/generative-ai";
+
+    // আপনার API Key এখানে বসানো হয়েছে
+    const API_KEY = "AIzaSyD3-Zeb8KRZ4w_uOTX3UGJBDqIkZjDaBb4";
+
+    const genAI = new GoogleGenerativeAI(API_KEY);
+    // আপনি চাইলে 'gemini-1.5-flash' বা 'gemini-pro' মডেল ব্যবহার করতে পারেন
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    // ফাংশনটিকে উইন্ডো অবজেক্টে সেট করা হচ্ছে যাতে বাটনে কাজ করে
+    window.askGemini = async () => {
+        const inputField = document.getElementById("userInput");
+        const responseArea = document.getElementById("responseArea");
+        const prompt = inputField.value;
+
+        if (!prompt) {
+            alert("দয়া করে কিছু লিখুন!");
+            return;
+        }
+
+        responseArea.innerHTML = '<span class="loading">অপেক্ষা করুন, উত্তর আসছে...</span>';
+
+        try {
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            const text = response.text();
+            
+            responseArea.innerText = text;
+        } catch (error) {
+            responseArea.innerText = "দুঃখিত, কোনো সমস্যা হয়েছে: " + error.message;
+            console.error("Error:", error);
+        }
+    };
+</script>
+
+</body>
+</html>
